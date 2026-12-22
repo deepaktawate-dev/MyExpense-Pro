@@ -1,8 +1,6 @@
 
 from datetime import date
 from decimal import Decimal
-from wtforms.fields import SelectChoice
-from wtforms.validators import Regexp
 
 from flask_wtf import FlaskForm
 
@@ -17,6 +15,8 @@ from wtforms import (
     TextAreaField,
 )
 
+from wtforms.fields import SelectChoice
+
 from wtforms.validators import (
     DataRequired,
     Email,
@@ -24,6 +24,7 @@ from wtforms.validators import (
     EqualTo,
     NumberRange,
     Optional,
+    Regexp,
 )
 
 
@@ -51,29 +52,32 @@ class RegistrationForm(FlaskForm):
     )
 
     password = PasswordField(
-    "Password",
-    validators=[
-        DataRequired(),
-        Length(
-            min=12,
-            max=128,
-            message="Password must be between 12 and 128 characters."
-        ),
-        Regexp(
-            r"^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).+$",
-            message=(
-                "Password must contain at least one uppercase letter, "
-                "one lowercase letter, one number and one special character."
+        "Password",
+        validators=[
+            DataRequired(),
+            Length(
+                min=12,
+                max=128,
+                message="Password must be between 12 and 128 characters."
+            ),
+            Regexp(
+                r"^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).+$",
+                message=(
+                    "Password must contain at least one uppercase letter, "
+                    "one lowercase letter, one number and one special character."
+                )
             )
-        )
-    ]
-)
+        ]
+    )
 
     confirm_password = PasswordField(
         "Confirm Password",
         validators=[
             DataRequired(),
-            EqualTo("password", message="Passwords must match.")
+            EqualTo(
+                "password",
+                message="Passwords must match."
+            )
         ]
     )
 
@@ -118,7 +122,10 @@ class TransactionForm(FlaskForm):
             SelectChoice("income", "Income"),
             SelectChoice("expense", "Expense")
         ],
-        validators=[DataRequired()]
+        default="expense",
+        validators=[
+            DataRequired()
+        ]
     )
 
     amount = DecimalField(
@@ -136,26 +143,30 @@ class TransactionForm(FlaskForm):
     category = SelectField(
         "Category",
         choices=[
-    SelectChoice("Salary", "Salary"),
-    SelectChoice("Business", "Business"),
-    SelectChoice("Investment", "Investment"),
-    SelectChoice("Food", "Food"),
-    SelectChoice("Shopping", "Shopping"),
-    SelectChoice("Travel", "Travel"),
-    SelectChoice("Bills", "Bills"),
-    SelectChoice("Health", "Health"),
-    SelectChoice("Entertainment", "Entertainment"),
-    SelectChoice("Education", "Education"),
-    SelectChoice("Other", "Other"),
-],
-        validators=[DataRequired()]
+            SelectChoice("Salary", "Salary"),
+            SelectChoice("Business", "Business"),
+            SelectChoice("Investment", "Investment"),
+            SelectChoice("Food", "Food"),
+            SelectChoice("Shopping", "Shopping"),
+            SelectChoice("Travel", "Travel"),
+            SelectChoice("Bills", "Bills"),
+            SelectChoice("Health", "Health"),
+            SelectChoice("Entertainment", "Entertainment"),
+            SelectChoice("Education", "Education"),
+            SelectChoice("Other", "Other")
+        ],
+        validators=[
+            DataRequired()
+        ]
     )
 
     transaction_date = DateField(
         "Transaction Date",
         format="%Y-%m-%d",
         default=date.today,
-        validators=[DataRequired()]
+        validators=[
+            DataRequired()
+        ]
     )
 
     description = TextAreaField(
@@ -178,16 +189,18 @@ class BudgetForm(FlaskForm):
     category = SelectField(
         "Category",
         choices=[
-    SelectChoice("Food", "Food"),
-    SelectChoice("Shopping", "Shopping"),
-    SelectChoice("Travel", "Travel"),
-    SelectChoice("Bills", "Bills"),
-    SelectChoice("Health", "Health"),
-    SelectChoice("Entertainment", "Entertainment"),
-    SelectChoice("Education", "Education"),
-    SelectChoice("Other", "Other"),
-],
-        validators=[DataRequired()]
+            SelectChoice("Food", "Food"),
+            SelectChoice("Shopping", "Shopping"),
+            SelectChoice("Travel", "Travel"),
+            SelectChoice("Bills", "Bills"),
+            SelectChoice("Health", "Health"),
+            SelectChoice("Entertainment", "Entertainment"),
+            SelectChoice("Education", "Education"),
+            SelectChoice("Other", "Other")
+        ],
+        validators=[
+            DataRequired()
+        ]
     )
 
     monthly_limit = DecimalField(
@@ -206,28 +219,43 @@ class BudgetForm(FlaskForm):
         "Month",
         choices=[
             SelectChoice(str(i), name)
-            for i, name in enumerate([
-                "January", "February", "March",
-                "April", "May", "June",
-                "July", "August", "September",
-                "October", "November", "December"
-            ], start=1)
+            for i, name in enumerate(
+                [
+                    "January",
+                    "February",
+                    "March",
+                    "April",
+                    "May",
+                    "June",
+                    "July",
+                    "August",
+                    "September",
+                    "October",
+                    "November",
+                    "December"
+                ],
+                start=1
+            )
         ],
         default=str(date.today().month),
-        validators=[DataRequired()]
+        validators=[
+            DataRequired()
+        ]
     )
 
     year = SelectField(
         "Year",
         choices=[
-    SelectChoice(str(y), str(y))
-    for y in range(
-        date.today().year - 2,
-        date.today().year + 4
-    )
-],
+            SelectChoice(str(y), str(y))
+            for y in range(
+                date.today().year - 2,
+                date.today().year + 4
+            )
+        ],
         default=str(date.today().year),
-        validators=[DataRequired()]
+        validators=[
+            DataRequired()
+        ]
     )
 
     submit = SubmitField("Save Budget")

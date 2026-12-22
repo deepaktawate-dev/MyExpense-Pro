@@ -53,11 +53,15 @@ def configure_category_choices(form):
     Configure allowed categories according to
     the selected transaction type.
 
-    WTForms will reject categories that are not
-    included in the selected transaction type.
+    Backend validation prevents invalid categories.
     """
 
     transaction_type = form.transaction_type.data
+
+    # Default transaction type for new forms.
+    if request.method == "GET" and transaction_type not in CATEGORY_RULES:
+        transaction_type = "expense"
+        form.transaction_type.data = transaction_type
 
     allowed_categories = CATEGORY_RULES.get(
         transaction_type,
@@ -77,10 +81,6 @@ def configure_category_choices(form):
 @bp.route("/")
 @login_required
 def index():
-
-    # -------------------------
-    # 1. Read filter parameters
-    # -------------------------
 
     search_query = (
         request.args.get("q", "", type=str).strip()[:100]
@@ -113,9 +113,7 @@ def index():
 
         abort(400, description="Invalid date format.")
 
-    # -------------------------
-    # 2. Validate filters
-    # -------------------------
+    # Validate filters.
 
     if type_filter not in ("", "income", "expense"):
         abort(400, description="Invalid transaction type.")
@@ -126,9 +124,7 @@ def index():
     if start_date and end_date and end_date < start_date:
         abort(400, description="End date cannot be before start date.")
 
-    # -------------------------
-    # 3. Build secure query
-    # -------------------------
+    # Build secure query.
 
     stmt = select(Transaction).where(
         Transaction.user_id == current_user.id
@@ -176,9 +172,7 @@ def index():
         Transaction.id.desc()
     )
 
-    # -------------------------
-    # 4. Pagination
-    # -------------------------
+    # Pagination.
 
     page = request.args.get("page", 1, type=int)
 
@@ -189,9 +183,7 @@ def index():
         error_out=False
     )
 
-    # -------------------------
-    # 5. Available categories
-    # -------------------------
+    # Available categories.
 
     categories = db.session.scalars(
         select(Transaction.category)
@@ -279,8 +271,6 @@ def edit(transaction_id):
 
     form = TransactionForm(obj=transaction)
 
-    # Configure categories according to the
-    # existing or newly selected transaction type.
     configure_category_choices(form)
 
     if form.validate_on_submit():

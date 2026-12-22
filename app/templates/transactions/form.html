@@ -1,4 +1,3 @@
-
 {% extends "base.html" %}
 
 {% block title %}{{ page_title }} | MyExpense Pro{% endblock %}
@@ -33,7 +32,11 @@
 
             <div class="form-group">
                 {{ form.amount.label(class="form-label") }}
-                {{ form.amount(class="form-input", placeholder="0.00", step="0.01") }}
+                {{ form.amount(
+                    class="form-input",
+                    placeholder="0.00",
+                    step="0.01"
+                ) }}
 
                 {% for error in form.amount.errors %}
                     <small class="field-error">{{ error }}</small>
@@ -94,11 +97,10 @@ document.addEventListener("DOMContentLoaded", function () {
     const transactionType = document.getElementById("transaction_type");
     const categorySelect = document.getElementById("category");
 
-    // Store all available categories.
-    const allCategories = Array.from(categorySelect.options).map(option => ({
-        value: option.value,
-        text: option.text
-    }));
+    // Stop safely if required elements are unavailable.
+    if (!transactionType || !categorySelect) {
+        return;
+    }
 
     // Categories allowed for each transaction type.
     const categoryRules = {
@@ -129,41 +131,41 @@ document.addEventListener("DOMContentLoaded", function () {
 
         const allowedCategories = categoryRules[selectedType] || [];
 
+        // Save the currently selected category.
         const previousCategory = categorySelect.value;
 
-        // Remove existing categories.
+        // Clear existing categories.
         categorySelect.innerHTML = "";
 
-        // Add only allowed categories.
-        allCategories.forEach(function (category) {
+        // Rebuild the dropdown using the selected transaction type.
+        allowedCategories.forEach(function (category) {
 
-            if (allowedCategories.includes(category.value)) {
+            const option = document.createElement("option");
 
-                const option = document.createElement("option");
+            option.value = category;
+            option.textContent = category;
 
-                option.value = category.value;
-                option.textContent = category.text;
-
-                categorySelect.appendChild(option);
-            }
+            categorySelect.appendChild(option);
 
         });
 
-        // Preserve existing selection when it is valid.
-        const previousCategoryIsValid = allowedCategories.includes(previousCategory);
+        // Preserve the previous category if it is still valid.
+        if (allowedCategories.includes(previousCategory)) {
 
-        if (previousCategoryIsValid) {
             categorySelect.value = previousCategory;
-        } else {
+
+        } else if (allowedCategories.length > 0) {
+
             categorySelect.selectedIndex = 0;
+
         }
 
     }
 
-    // Update categories when transaction type changes.
+    // Update categories whenever transaction type changes.
     transactionType.addEventListener("change", updateCategories);
 
-    // Filter categories when the form initially loads.
+    // Populate categories when the page initially loads.
     updateCategories();
 
 });

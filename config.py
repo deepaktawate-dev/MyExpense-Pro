@@ -63,6 +63,23 @@ class Config:
 
     DATABASE_URL = os.getenv("DATABASE_URL")
 
+    # PostgreSQL URL normalization for Psycopg 3.
+    if DATABASE_URL:
+
+        if DATABASE_URL.startswith("postgres://"):
+            DATABASE_URL = DATABASE_URL.replace(
+                "postgres://",
+                "postgresql+psycopg://",
+                1
+            )
+
+        elif DATABASE_URL.startswith("postgresql://"):
+            DATABASE_URL = DATABASE_URL.replace(
+                "postgresql://",
+                "postgresql+psycopg://",
+                1
+            )
+
     SQLALCHEMY_DATABASE_URI = (
         DATABASE_URL or "sqlite:///myexpense.db"
     )
@@ -72,7 +89,6 @@ class Config:
     SQLALCHEMY_ENGINE_OPTIONS = {
         "pool_pre_ping": True
     }
-
     # --------------------------------
     # Request limits
     # --------------------------------

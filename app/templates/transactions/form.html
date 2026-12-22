@@ -1,0 +1,173 @@
+
+{% extends "base.html" %}
+
+{% block title %}{{ page_title }} | MyExpense Pro{% endblock %}
+
+{% block content %}
+
+<section class="auth-layout">
+
+    <div class="auth-card">
+
+        <div class="auth-heading">
+            <span class="eyebrow">MONEY MANAGEMENT</span>
+            <h1>{{ page_title }}</h1>
+            <p>Record your income and expenses.</p>
+        </div>
+
+        <form method="POST" class="auth-form">
+
+            {{ form.hidden_tag() }}
+
+            <div class="form-group">
+                {{ form.transaction_type.label(class="form-label") }}
+                {{ form.transaction_type(
+                    class="form-input",
+                    id="transaction_type"
+                ) }}
+
+                {% for error in form.transaction_type.errors %}
+                    <small class="field-error">{{ error }}</small>
+                {% endfor %}
+            </div>
+
+            <div class="form-group">
+                {{ form.amount.label(class="form-label") }}
+                {{ form.amount(class="form-input", placeholder="0.00", step="0.01") }}
+
+                {% for error in form.amount.errors %}
+                    <small class="field-error">{{ error }}</small>
+                {% endfor %}
+            </div>
+
+            <div class="form-group">
+                {{ form.category.label(class="form-label") }}
+                {{ form.category(
+                    class="form-input",
+                    id="category"
+                ) }}
+
+                {% for error in form.category.errors %}
+                    <small class="field-error">{{ error }}</small>
+                {% endfor %}
+            </div>
+
+            <div class="form-group">
+                {{ form.transaction_date.label(class="form-label") }}
+                {{ form.transaction_date(class="form-input") }}
+
+                {% for error in form.transaction_date.errors %}
+                    <small class="field-error">{{ error }}</small>
+                {% endfor %}
+            </div>
+
+            <div class="form-group">
+                {{ form.description.label(class="form-label") }}
+                {{ form.description(
+                    class="form-input",
+                    rows="3",
+                    placeholder="Add a note (optional)"
+                ) }}
+
+                {% for error in form.description.errors %}
+                    <small class="field-error">{{ error }}</small>
+                {% endfor %}
+            </div>
+
+            {{ form.submit(class="primary-button") }}
+
+            <a href="{{ url_for('transactions.index') }}"
+               class="cancel-link">
+                Cancel
+            </a>
+
+        </form>
+
+    </div>
+
+</section>
+
+<script>
+
+document.addEventListener("DOMContentLoaded", function () {
+
+    const transactionType = document.getElementById("transaction_type");
+    const categorySelect = document.getElementById("category");
+
+    // Store all available categories.
+    const allCategories = Array.from(categorySelect.options).map(option => ({
+        value: option.value,
+        text: option.text
+    }));
+
+    // Categories allowed for each transaction type.
+    const categoryRules = {
+
+        income: [
+            "Salary",
+            "Business",
+            "Investment",
+            "Other"
+        ],
+
+        expense: [
+            "Food",
+            "Shopping",
+            "Travel",
+            "Bills",
+            "Health",
+            "Entertainment",
+            "Education",
+            "Other"
+        ]
+
+    };
+
+    function updateCategories() {
+
+        const selectedType = transactionType.value;
+
+        const allowedCategories = categoryRules[selectedType] || [];
+
+        const previousCategory = categorySelect.value;
+
+        // Remove existing categories.
+        categorySelect.innerHTML = "";
+
+        // Add only allowed categories.
+        allCategories.forEach(function (category) {
+
+            if (allowedCategories.includes(category.value)) {
+
+                const option = document.createElement("option");
+
+                option.value = category.value;
+                option.textContent = category.text;
+
+                categorySelect.appendChild(option);
+            }
+
+        });
+
+        // Preserve existing selection when it is valid.
+        const previousCategoryIsValid = allowedCategories.includes(previousCategory);
+
+        if (previousCategoryIsValid) {
+            categorySelect.value = previousCategory;
+        } else {
+            categorySelect.selectedIndex = 0;
+        }
+
+    }
+
+    // Update categories when transaction type changes.
+    transactionType.addEventListener("change", updateCategories);
+
+    // Filter categories when the form initially loads.
+    updateCategories();
+
+});
+
+</script>
+
+{% endblock %}

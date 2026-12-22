@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <p class="eyebrow">BUDGET MANAGEMENT</p>
+        <h1>{{ title }}</h1>
+        <p class="muted">Set your monthly spending limit.</p>
+    </div>
+</div>
+
+<div class="form-card">
+    <form method="POST">
+        {{ form.hidden_tag() }}
+
+        <div class="form-group">
+            {{ form.category.label }}
+            {{ form.category(class="form-control") }}
+            {% for error in form.category.errors %}
+                <small class="field-error">{{ error }}</small>
+            {% endfor %}
+        </div>
+
+        <div class="form-group">
+            {{ form.monthly_limit.label }}
+            {{ form.monthly_limit(class="form-control", placeholder="5000.00") }}
+            {% for error in form.monthly_limit.errors %}
+                <small class="field-error">{{ error }}</small>
+            {% endfor %}
+        </div>
+
+        <div class="form-group">
+            {{ form.month.label }}
+            {{ form.month(class="form-control") }}
+        </div>
+
+        <div class="form-group">
+            {{ form.year.label }}
+            {{ form.year(class="form-control") }}
+        </div>
+
+        {{ form.submit(class="btn btn-primary") }}
+        <a href="{{ url_for('budgets.index') }}" class="btn btn-secondary">Cancel</a>
+    </form>
+</div>
+{% endblock %}

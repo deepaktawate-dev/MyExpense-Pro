@@ -1,0 +1,115 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{% block title %}MyExpense Pro{% endblock %}</title>
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='css/style.css') }}"
+    >
+</head>
+
+<body>
+
+<div class="app-shell">
+
+    <header class="topbar">
+
+        <a class="brand" href="{{ url_for('home') }}">
+            <span class="brand-icon">M</span>
+            <span>MyExpense<span class="brand-light"> Pro</span></span>
+        </a>
+
+        <nav class="navigation">
+
+            {% if current_user.is_authenticated %}
+
+                <a href="{{ url_for('dashboard.index') }}">
+                    Dashboard
+                </a>
+
+                <a href="{{ url_for('transactions.index') }}">
+                    Transactions
+                </a>
+
+                <a href="{{ url_for('budgets.index') }}">
+                    Budgets
+                </a>
+
+                <a href="{{ url_for('reports.index') }}">
+                    Reports
+                </a>
+
+                <form
+                    method="POST"
+                    action="{{ url_for('auth.logout') }}"
+                    class="logout-form"
+                >
+                    <input
+                        type="hidden"
+                        name="csrf_token"
+                        value="{{ csrf_token() }}"
+                    >
+
+                    <button type="submit" class="nav-button">
+                        Sign Out
+                    </button>
+                </form>
+
+            {% else %}
+
+                <a href="{{ url_for('auth.login') }}">
+                    Login
+                </a>
+
+                <a
+                    href="{{ url_for('auth.register') }}"
+                    class="nav-register"
+                >
+                    Get Started
+                </a>
+
+            {% endif %}
+
+        </nav>
+
+    </header>
+
+    <main class="main-content">
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+
+            {% if messages %}
+
+                <div class="flash-container">
+
+                    {% for category, message in messages %}
+
+                        <div class="flash-message {{ category }}">
+                            {{ message }}
+                        </div>
+
+                    {% endfor %}
+
+                </div>
+
+            {% endif %}
+
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+
+    </main>
+
+    <footer class="footer">
+        <p>MyExpense Pro &copy; 2026. Manage money smarter.</p>
+    </footer>
+
+</div>
+
+</body>
+</html>

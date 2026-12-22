@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="page-header">
+    <div>
+        <p class="eyebrow">FINANCIAL PLANNING</p>
+        <h1>Monthly Budgets</h1>
+        <p class="muted">Monitor your spending against your limits.</p>
+    </div>
+
+    <a href="{{ url_for('budgets.add') }}" class="btn btn-primary">
+        + Add Budget
+    </a>
+</div>
+
+<form method="GET" class="budget-filter">
+
+    <div class="form-group">
+        <label for="month">Month</label>
+        <select name="month" id="month" class="form-control">
+            {% for number, name in months %}
+                <option value="{{ number }}"
+                    {% if number == selected_month %}selected{% endif %}>
+                    {{ name }}
+                </option>
+            {% endfor %}
+        </select>
+    </div>
+
+    <div class="form-group">
+        <label for="year">Year</label>
+        <select name="year" id="year" class="form-control">
+            {% for year in years %}
+                <option value="{{ year }}"
+                    {% if year == selected_year %}selected{% endif %}>
+                    {{ year }}
+                </option>
+            {% endfor %}
+        </select>
+    </div>
+
+    <button type="submit" class="btn btn-secondary">
+        Apply Filter
+    </button>
+
+</form>
+
+<div class="budget-grid">
+
+    {% for item in budget_data %}
+
+    <div class="budget-card">
+
+        <div class="budget-card-header">
+            <h3>{{ item.budget.category }}</h3>
+
+            {% if item.exceeded %}
+                <span class="status-badge danger">Exceeded</span>
+            {% else %}
+                <span class="status-badge success">On Track</span>
+            {% endif %}
+        </div>
+
+        <div class="budget-amount">
+            ₹{{ "{:,.2f}".format(item.spent) }}
+            <span>/ ₹{{ "{:,.2f}".format(item.budget.monthly_limit) }}</span>
+        </div>
+
+        <div class="budget-progress">
+            <div
+                class="budget-progress-fill {% if item.exceeded %}over-budget{% endif %}"
+                style="width: {{ item.bar_width }}%">
+            </div>
+        </div>
+
+        <div class="budget-details">
+            <span>{{ "%.1f"|format(item.percentage) }}% used</span>
+
+            <span>
+                {% if item.exceeded %}
+                    ₹{{ "{:,.2f}".format(-item.remaining) }} over budget
+                {% else %}
+                    ₹{{ "{:,.2f}".format(item.remaining) }} remaining
+                {% endif %}
+            </span>
+        </div>
+
+        <div class="budget-actions">
+
+            <a href="{{ url_for('budgets.edit', budget_id=item.budget.id) }}"
+               class="action-link">
+                Edit
+            </a>
+
+            <form method="POST"
+                  action="{{ url_for('budgets.delete', budget_id=item.budget.id) }}"
+                  onsubmit="return confirm('Delete this budget?');">
+
+                <input type="hidden"
+                       name="csrf_token"
+                       value="{{ csrf_token() }}">
+
+                <button type="submit" class="action-link danger-text">
+                    Delete
+                </button>
+
+            </form>
+
+        </div>
+
+    </div>
+
+    {% else %}
+
+    <div class="empty-state">
+        <h3>No budgets found</h3>
+        <p>Create a budget for this month to start tracking your spending.</p>
+
+        <a href="{{ url_for('budgets.add') }}" class="btn btn-primary">
+            Create Budget
+        </a>
+    </div>
+
+    {% endfor %}
+
+</div>
+
+{% endblock %}

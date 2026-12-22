@@ -1,0 +1,359 @@
+
+{% extends "base.html" %}
+
+{% block title %}Dashboard | MyExpense Pro{% endblock %}
+
+{% block content %}
+
+<!-- Header -->
+
+<div class="page-header dashboard-header">
+    <div>
+        <p class="eyebrow">PERSONAL FINANCE OVERVIEW</p>
+
+        <h1>Welcome, {{ current_user.display_name }}</h1>
+
+        <p class="muted">
+            Here is your financial overview.
+        </p>
+    </div>
+
+    <a href="{{ url_for('transactions.add') }}"
+       class="btn btn-primary">
+        + Add Transaction
+    </a>
+</div>
+
+
+<!-- All-time Summary -->
+
+<section class="dashboard-section">
+
+    <div class="dashboard-section-heading">
+        <h2>Overall Financial Summary</h2>
+        <span class="muted">All time</span>
+    </div>
+
+    <div class="dashboard-summary-grid">
+
+        <div class="dashboard-stat-card">
+            <p>Total Income</p>
+
+            <h2 class="income-text">
+                ₹{{ "{:,.2f}".format(total_income) }}
+            </h2>
+
+            <span>Money received</span>
+        </div>
+
+        <div class="dashboard-stat-card">
+            <p>Total Expenses</p>
+
+            <h2 class="expense-text">
+                ₹{{ "{:,.2f}".format(total_expenses) }}
+            </h2>
+
+            <span>Money spent</span>
+        </div>
+
+        <div class="dashboard-stat-card">
+            <p>Net Balance</p>
+
+            <h2 class="{% if balance >= 0 %}income-text{% else %}expense-text{% endif %}">
+                ₹{{ "{:,.2f}".format(balance) }}
+            </h2>
+
+            <span>Income minus expenses</span>
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- Monthly Overview -->
+
+<section class="dashboard-section">
+
+    <div class="dashboard-section-heading">
+        <h2>Monthly Overview</h2>
+
+        <span class="month-label">
+            {{ current_month_label }}
+        </span>
+    </div>
+
+    <div class="monthly-overview-grid">
+
+        <div class="monthly-overview-card">
+            <div class="monthly-card-icon income-icon">↗</div>
+
+            <div>
+                <p>Monthly Income</p>
+
+                <h3 class="income-text">
+                    ₹{{ "{:,.2f}".format(monthly_income) }}
+                </h3>
+            </div>
+        </div>
+
+        <div class="monthly-overview-card">
+            <div class="monthly-card-icon expense-icon">↘</div>
+
+            <div>
+                <p>Monthly Expenses</p>
+
+                <h3 class="expense-text">
+                    ₹{{ "{:,.2f}".format(monthly_expenses) }}
+                </h3>
+            </div>
+        </div>
+
+        <div class="monthly-overview-card">
+            <div class="monthly-card-icon balance-icon">₹</div>
+
+            <div>
+                <p>Monthly Balance</p>
+
+                <h3 class="{% if monthly_balance >= 0 %}income-text{% else %}expense-text{% endif %}">
+                    ₹{{ "{:,.2f}".format(monthly_balance) }}
+                </h3>
+            </div>
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- Budget Alerts -->
+
+<section class="dashboard-section">
+
+    <div class="dashboard-section-heading">
+
+        <div>
+            <h2>Budget Alerts</h2>
+
+            <p class="muted">
+                Monitor your current month's spending limits.
+            </p>
+        </div>
+
+        <a href="{{ url_for('budgets.index') }}"
+           class="dashboard-text-link">
+            View all budgets →
+        </a>
+
+    </div>
+
+    {% if budget_alerts %}
+
+        <div class="budget-alert-list">
+
+            {% for item in budget_alerts %}
+
+                <div class="budget-alert-item">
+
+                    <div>
+                        <strong>{{ item.budget.category }}</strong>
+
+                        {% if item.exceeded %}
+                            <span class="status-badge danger">
+                                Budget exceeded
+                            </span>
+                        {% else %}
+                            <span class="status-badge warning">
+                                Almost reached
+                            </span>
+                        {% endif %}
+                    </div>
+
+                    <p>
+                        Spent ₹{{ "{:,.2f}".format(item.spent) }}
+                        of ₹{{ "{:,.2f}".format(item.limit) }}
+                    </p>
+
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+    {% else %}
+
+        <div class="dashboard-empty">
+            <p>No budget alerts. Your budgets are looking good.</p>
+        </div>
+
+    {% endif %}
+
+</section>
+
+
+<!-- Budget Snapshot -->
+
+<section class="dashboard-section">
+
+    <div class="dashboard-section-heading">
+        <h2>Monthly Budget Overview</h2>
+
+        <a href="{{ url_for('budgets.index') }}"
+           class="dashboard-text-link">
+            Manage budgets →
+        </a>
+    </div>
+
+    {% if budget_data %}
+
+        <div class="dashboard-budget-grid">
+
+            {% for item in budget_data %}
+
+                <div class="dashboard-budget-card">
+
+                    <div class="budget-card-header">
+
+                        <h3>{{ item.budget.category }}</h3>
+
+                        {% if item.exceeded %}
+                            <span class="status-badge danger">
+                                Exceeded
+                            </span>
+                        {% elif item.attention %}
+                            <span class="status-badge warning">
+                                Attention
+                            </span>
+                        {% else %}
+                            <span class="status-badge success">
+                                On Track
+                            </span>
+                        {% endif %}
+
+                    </div>
+
+                    <div class="dashboard-budget-amount">
+
+                        <strong>
+                            ₹{{ "{:,.2f}".format(item.spent) }}
+                        </strong>
+
+                        <span>
+                            / ₹{{ "{:,.2f}".format(item.limit) }}
+                        </span>
+
+                    </div>
+
+                    <div class="budget-progress">
+                        <div
+                            class="budget-progress-fill {% if item.exceeded %}over-budget{% endif %}"
+                            style="width: {{ item.progress_width }}%">
+                        </div>
+                    </div>
+
+                    <div class="budget-details">
+                        <span>
+                            {{ "%.1f"|format(item.percentage) }}% used
+                        </span>
+
+                        <span>
+                            {% if item.exceeded %}
+                                ₹{{ "{:,.2f}".format(-item.remaining) }} over
+                            {% else %}
+                                ₹{{ "{:,.2f}".format(item.remaining) }} left
+                            {% endif %}
+                        </span>
+                    </div>
+
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+    {% else %}
+
+        <div class="dashboard-empty">
+            <p>No budgets created for {{ current_month_label }}.</p>
+
+            <a href="{{ url_for('budgets.add') }}"
+               class="dashboard-text-link">
+                Create your first budget →
+            </a>
+        </div>
+
+    {% endif %}
+
+</section>
+
+
+<!-- Recent Transactions -->
+
+<section class="dashboard-section">
+
+    <div class="dashboard-section-heading">
+        <h2>Recent Transactions</h2>
+
+        <a href="{{ url_for('transactions.index') }}"
+           class="dashboard-text-link">
+            View all →
+        </a>
+    </div>
+
+    {% if recent_transactions %}
+
+        <div class="dashboard-recent-list">
+
+            {% for transaction in recent_transactions %}
+
+                <div class="dashboard-transaction-row">
+
+                    <div class="transaction-info">
+                        <div class="transaction-category-icon">
+                            {{ transaction.category[0] }}
+                        </div>
+
+                        <div>
+                            <strong>{{ transaction.category }}</strong>
+
+                            <p>
+                                {{ transaction.description or "No description" }}
+                                · {{ transaction.transaction_date.strftime("%d %b %Y") }}
+                            </p>
+                        </div>
+                    </div>
+
+                    <strong class="{% if transaction.transaction_type == 'income' %}income-text{% else %}expense-text{% endif %}">
+
+                        {% if transaction.transaction_type == "income" %}
+                            +
+                        {% else %}
+                            −
+                        {% endif %}
+
+                        ₹{{ "{:,.2f}".format(transaction.amount) }}
+
+                    </strong>
+
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+    {% else %}
+
+        <div class="dashboard-empty">
+            <p>No transactions available yet.</p>
+
+            <a href="{{ url_for('transactions.add') }}"
+               class="dashboard-text-link">
+                Add your first transaction →
+            </a>
+        </div>
+
+    {% endif %}
+
+</section>
+
+{% endblock %}

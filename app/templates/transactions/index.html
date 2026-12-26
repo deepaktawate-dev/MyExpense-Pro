@@ -18,10 +18,32 @@
             <p>Track, review and manage your money movement.</p>
         </div>
 
-        <a href="{{ url_for('transactions.add') }}" class="tx-add-button">
-            <span class="tx-add-icon">＋</span>
-            <span>Add Transaction</span>
-        </a>
+        <!-- Header Actions -->
+
+        <div style="
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        ">
+
+            <a
+                href="{{ url_for('transactions.import_statement') }}"
+                class="tx-add-button"
+            >
+                <span class="tx-add-icon">⇧</span>
+                <span>Import Statement</span>
+            </a>
+
+            <a
+                href="{{ url_for('transactions.add') }}"
+                class="tx-add-button"
+            >
+                <span class="tx-add-icon">＋</span>
+                <span>Add Transaction</span>
+            </a>
+
+        </div>
 
     </header>
 
@@ -31,12 +53,14 @@
     <section class="tx-filter-panel">
 
         <div class="tx-panel-heading">
+
             <div>
                 <span class="tx-panel-label">REFINE YOUR VIEW</span>
                 <h2>Search & Filters</h2>
             </div>
 
             <span class="tx-filter-indicator">FILTERS</span>
+
         </div>
 
 
@@ -67,13 +91,17 @@
 
                         <option value="">All Types</option>
 
-                        <option value="income"
-                            {% if type_filter == "income" %}selected{% endif %}>
+                        <option
+                            value="income"
+                            {% if type_filter == "income" %}selected{% endif %}
+                        >
                             Income
                         </option>
 
-                        <option value="expense"
-                            {% if type_filter == "expense" %}selected{% endif %}>
+                        <option
+                            value="expense"
+                            {% if type_filter == "expense" %}selected{% endif %}
+                        >
                             Expense
                         </option>
 
@@ -143,8 +171,10 @@
                     <span>→</span>
                 </button>
 
-                <a href="{{ url_for('transactions.index') }}"
-                   class="tx-reset-button">
+                <a
+                    href="{{ url_for('transactions.index') }}"
+                    class="tx-reset-button"
+                >
                     Reset filters
                 </a>
 
@@ -181,6 +211,7 @@
                 <table class="tx-table">
 
                     <thead>
+
                         <tr>
                             <th>Date</th>
                             <th>Category</th>
@@ -189,6 +220,7 @@
                             <th>Amount</th>
                             <th>Actions</th>
                         </tr>
+
                     </thead>
 
 
@@ -226,6 +258,7 @@
 
 
                                 <td>
+
                                     <strong class="tx-amount {% if transaction.transaction_type == 'income' %}income{% else %}expense{% endif %}">
 
                                         {% if transaction.transaction_type == "income" %}
@@ -237,6 +270,7 @@
                                         ₹{{ "{:,.2f}".format(transaction.amount) }}
 
                                     </strong>
+
                                 </td>
 
 
@@ -264,7 +298,10 @@
                                                 value="{{ csrf_token() }}"
                                             >
 
-                                            <button type="submit" class="tx-delete-action">
+                                            <button
+                                                type="submit"
+                                                class="tx-delete-action"
+                                            >
                                                 Delete
                                             </button>
 
@@ -279,6 +316,7 @@
                         {% else %}
 
                             <tr>
+
                                 <td colspan="6">
 
                                     <div class="tx-empty-state">
@@ -291,14 +329,17 @@
                                             Try changing your filters or add a new transaction.
                                         </p>
 
-                                        <a href="{{ url_for('transactions.add') }}"
-                                           class="tx-empty-link">
+                                        <a
+                                            href="{{ url_for('transactions.add') }}"
+                                            class="tx-empty-link"
+                                        >
                                             Add Transaction →
                                         </a>
 
                                     </div>
 
                                 </td>
+
                             </tr>
 
                         {% endfor %}
@@ -320,16 +361,18 @@
 
                 {% if pagination.has_prev %}
 
-                    <a class="tx-page-link"
-                       href="{{ url_for(
-                           'transactions.index',
-                           page=pagination.prev_num,
-                           q=search_query,
-                           type=type_filter,
-                           category=category_filter,
-                           start_date=start_date.isoformat() if start_date else '',
-                           end_date=end_date.isoformat() if end_date else ''
-                       ) }}">
+                    <a
+                        class="tx-page-link"
+                        href="{{ url_for(
+                            'transactions.index',
+                            page=pagination.prev_num,
+                            q=search_query,
+                            type=type_filter,
+                            category=category_filter,
+                            start_date=start_date.isoformat() if start_date else '',
+                            end_date=end_date.isoformat() if end_date else ''
+                        ) }}"
+                    >
                         ← Previous
                     </a>
 
@@ -389,16 +432,18 @@
 
                 {% if pagination.has_next %}
 
-                    <a class="tx-page-link"
-                       href="{{ url_for(
-                           'transactions.index',
-                           page=pagination.next_num,
-                           q=search_query,
-                           type=type_filter,
-                           category=category_filter,
-                           start_date=start_date.isoformat() if start_date else '',
-                           end_date=end_date.isoformat() if end_date else ''
-                       ) }}">
+                    <a
+                        class="tx-page-link"
+                        href="{{ url_for(
+                            'transactions.index',
+                            page=pagination.next_num,
+                            q=search_query,
+                            type=type_filter,
+                            category=category_filter,
+                            start_date=start_date.isoformat() if start_date else '',
+                            end_date=end_date.isoformat() if end_date else ''
+                        ) }}"
+                    >
                         Next →
                     </a>
 

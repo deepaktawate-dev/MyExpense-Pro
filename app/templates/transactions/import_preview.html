@@ -1,0 +1,617 @@
+{% extends "base.html" %}
+
+{% block title %}Review Import | MyExpense Pro{% endblock %}
+
+{% block content %}
+
+<section class="statement-preview-page">
+
+    <!-- PAGE HEADER -->
+
+    <header class="statement-preview-header">
+
+        <div>
+            <span class="eyebrow">SMART FINANCE IMPORT</span>
+
+            <h1>Review Transactions</h1>
+
+            <p>
+                Review extracted transactions before saving them
+                to your account.
+            </p>
+        </div>
+
+        <a
+            href="{{ url_for('transactions.index') }}"
+            class="cancel-link"
+        >
+            Back to Transactions
+        </a>
+
+    </header>
+
+
+    <!-- SUMMARY -->
+
+    <div class="statement-summary-grid">
+
+        <div class="statement-summary-card">
+            <span>Total Extracted</span>
+            <strong>{{ items|length }}</strong>
+        </div>
+
+        <div class="statement-summary-card">
+            <span>Possible Duplicates</span>
+            <strong>{{ duplicate_ids|length }}</strong>
+        </div>
+
+        <div class="statement-summary-card">
+            <span>Needs Review</span>
+            <strong>
+                {{ items|selectattr('needs_review')|list|length }}
+            </strong>
+        </div>
+
+        <div class="statement-summary-card">
+            <span>Transfers</span>
+            <strong>
+                {{ items|selectattr('is_transfer')|list|length }}
+            </strong>
+        </div>
+
+    </div>
+
+
+    <!-- IMPORTANT NOTICE -->
+
+    <div class="statement-review-notice">
+
+        <strong>Before confirming:</strong>
+
+        <p>
+            Check the category of each transaction.
+            Credits and uncertain categories require your attention.
+        </p>
+
+        <p>
+            Duplicate transactions and transfers cannot be imported.
+            Only selected transactions will be saved.
+        </p>
+
+    </div>
+
+
+    <!-- TRANSACTION PREVIEW -->
+
+    <section class="statement-preview-panel">
+
+        <div class="statement-preview-panel-heading">
+
+            <div>
+                <span class="eyebrow">EXTRACTED DATA</span>
+                <h2>Transaction Details</h2>
+            </div>
+
+            <span class="statement-mode-label">
+                {{ import_batch.categorization_mode|title }} Mode
+            </span>
+
+        </div>
+
+
+        <!-- ONE FORM FOR SAVE AND CONFIRM -->
+
+        <form
+            method="POST"
+            action="{{ url_for(
+                'transactions.import_preview',
+                import_id=import_batch.id
+            ) }}"
+            id="statementPreviewForm"
+        >
+
+            <input
+                type="hidden"
+                name="csrf_token"
+                value="{{ csrf_token() }}"
+            >
+
+
+            <div class="statement-preview-list">
+
+                {% for item in items %}
+
+                    <article class="statement-preview-item">
+
+                        <!-- TRANSACTION DETAILS -->
+
+                        <div class="statement-preview-item-top">
+
+                            <div class="statement-preview-merchant">
+
+                                <span class="statement-preview-date">
+                                    {{ item.transaction_date.strftime("%d %b %Y") }}
+                                </span>
+
+                                <h3>
+                                    {{ item.description }}
+                                </h3>
+
+                                <small>
+                                    Transaction ID ending:
+                                    {{ item.external_transaction_id[-8:] }}
+                                </small>
+
+                            </div>
+
+
+                            <div class="statement-preview-amount">
+
+                                <strong class="{{ item.direction }}">
+
+                                    {% if item.direction == "credit" %}
+                                        +
+                                    {% else %}
+                                        −
+                                    {% endif %}
+
+                                    ₹{{ "{:,.2f}".format(item.amount) }}
+
+                                </strong>
+
+                                <span>
+                                    {{ item.direction|title }}
+                                </span>
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- CATEGORY AND SELECTION -->
+
+                        <div class="statement-preview-item-bottom">
+
+                            <div class="statement-preview-category">
+
+                                <label for="category_{{ item.id }}">
+                                    Category
+                                </label>
+
+                                <select
+                                    name="category_{{ item.id }}"
+                                    id="category_{{ item.id }}"
+                                    class="form-input"
+                                >
+
+                                    {% for category in category_rules[item.transaction_type] %}
+
+                                        <option
+                                            value="{{ category }}"
+                                            {% if item.category == category %}
+                                                selected
+                                            {% endif %}
+                                        >
+                                            {{ category }}
+                                        </option>
+
+                                    {% endfor %}
+
+                                </select>
+
+                            </div>
+
+
+                            <!-- STATUS -->
+
+                            <div class="statement-preview-status">
+
+                                {% if item.external_transaction_id in duplicate_ids %}
+
+                                    <span class="statement-status duplicate">
+                                        Duplicate
+                                    </span>
+
+                                {% elif item.is_transfer %}
+
+                                    <span class="statement-status transfer">
+                                        Transfer
+                                    </span>
+
+                                {% elif item.needs_review %}
+
+                                    <span class="statement-status review">
+                                        Needs Review
+                                    </span>
+
+                                {% else %}
+
+                                    <span class="statement-status suggested">
+                                        Suggested
+                                    </span>
+
+                                {% endif %}
+
+                            </div>
+
+
+                            <!-- IMPORT CHECKBOX -->
+
+                            <label class="statement-select-control">
+
+                                <input
+                                    type="checkbox"
+                                    name="selected_{{ item.id }}"
+                                    value="on"
+                                    {% if item.selected %}
+                                        checked
+                                    {% endif %}
+                                    {% if item.is_transfer or item.external_transaction_id in duplicate_ids %}
+                                        disabled
+                                    {% endif %}
+                                >
+
+                                <span>Import this transaction</span>
+
+                            </label>
+
+                        </div>
+
+                    </article>
+
+                {% endfor %}
+
+            </div>
+
+
+            <!-- ACTION BUTTONS -->
+
+            <div class="statement-preview-actions">
+
+                <button
+                    type="submit"
+                    class="primary-button"
+                >
+                    Save Preview Changes
+                </button>
+
+                <button
+                    type="submit"
+                    class="primary-button statement-confirm-button"
+                    formaction="{{ url_for(
+                        'transactions.confirm_import',
+                        import_id=import_batch.id
+                    ) }}"
+                    formmethod="POST"
+                    onclick="return confirm(
+                        'Are you sure you want to import the selected transactions?'
+                    );"
+                >
+                    Confirm Import
+                </button>
+
+            </div>
+
+        </form>
+
+    </section>
+
+
+    <!-- CANCEL IMPORT -->
+
+    <form
+        method="POST"
+        action="{{ url_for(
+            'transactions.cancel_import',
+            import_id=import_batch.id
+        ) }}"
+        onsubmit="return confirm(
+            'Cancel this statement import? All preview records will be deleted.'
+        );"
+        class="statement-cancel-form"
+    >
+
+        <input
+            type="hidden"
+            name="csrf_token"
+            value="{{ csrf_token() }}"
+        >
+
+        <button
+            type="submit"
+            class="cancel-link"
+        >
+            Cancel This Import
+        </button>
+
+    </form>
+
+</section>
+
+
+<style>
+
+.statement-preview-page {
+    padding: 25px 0 60px;
+}
+
+.statement-preview-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    margin-bottom: 28px;
+}
+
+.statement-preview-header h1 {
+    margin: 10px 0;
+}
+
+.statement-preview-header p {
+    color: var(--muted, #929ba7);
+    font-size: 13px;
+}
+
+.statement-summary-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+    margin-bottom: 22px;
+}
+
+.statement-summary-card {
+    padding: 19px;
+    border: 1px solid var(--border, rgba(255,255,255,.1));
+    border-radius: 16px;
+    background: var(--surface, #131820);
+}
+
+.statement-summary-card span {
+    display: block;
+    color: var(--muted, #929ba7);
+    font-size: 12px;
+}
+
+.statement-summary-card strong {
+    display: block;
+    margin-top: 9px;
+    font-size: 26px;
+    color: var(--text, #f1f3f5);
+}
+
+.statement-review-notice {
+    padding: 17px 20px;
+    margin-bottom: 24px;
+    border: 1px solid rgba(80,160,220,.25);
+    border-radius: 14px;
+    background: rgba(70,150,220,.07);
+}
+
+.statement-review-notice strong {
+    font-size: 14px;
+}
+
+.statement-review-notice p {
+    margin-top: 8px;
+    color: var(--muted, #929ba7);
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+.statement-preview-panel {
+    padding: 22px;
+    border: 1px solid var(--border, rgba(255,255,255,.1));
+    border-radius: 20px;
+    background: var(--surface, #131820);
+}
+
+.statement-preview-panel-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+.statement-preview-panel-heading h2 {
+    margin-top: 8px;
+    font-size: 20px;
+}
+
+.statement-mode-label {
+    padding: 8px 12px;
+    border: 1px solid var(--border, rgba(255,255,255,.1));
+    border-radius: 20px;
+    font-size: 11px;
+}
+
+.statement-preview-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.statement-preview-item {
+    padding: 17px;
+    border: 1px solid var(--border, rgba(255,255,255,.09));
+    border-radius: 15px;
+    background: rgba(255,255,255,.025);
+}
+
+.statement-preview-item-top {
+    display: flex;
+    justify-content: space-between;
+    gap: 15px;
+}
+
+.statement-preview-merchant h3 {
+    margin: 7px 0;
+    font-size: 14px;
+    overflow-wrap: anywhere;
+}
+
+.statement-preview-merchant small {
+    color: var(--muted, #929ba7);
+    font-size: 10px;
+}
+
+.statement-preview-date {
+    color: var(--muted, #929ba7);
+    font-size: 11px;
+}
+
+.statement-preview-amount {
+    min-width: 115px;
+    text-align: right;
+}
+
+.statement-preview-amount strong {
+    display: block;
+    font-size: 15px;
+}
+
+.statement-preview-amount .debit {
+    color: #ee8d95;
+}
+
+.statement-preview-amount .credit {
+    color: #66d6aa;
+}
+
+.statement-preview-amount span {
+    color: var(--muted, #929ba7);
+    font-size: 10px;
+}
+
+.statement-preview-item-bottom {
+    display: flex;
+    align-items: end;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-top: 17px;
+    padding-top: 14px;
+    border-top: 1px solid var(--border, rgba(255,255,255,.08));
+}
+
+.statement-preview-category {
+    flex: 1;
+    min-width: 150px;
+}
+
+.statement-preview-category label {
+    display: block;
+    margin-bottom: 7px;
+    color: var(--muted, #929ba7);
+    font-size: 11px;
+}
+
+.statement-preview-category select {
+    width: 100%;
+}
+
+.statement-preview-status {
+    display: flex;
+    align-items: center;
+}
+
+.statement-status {
+    display: inline-block;
+    padding: 6px 10px;
+    border-radius: 20px;
+    font-size: 10px;
+}
+
+.statement-status.duplicate {
+    background: rgba(230,140,80,.12);
+    color: #e8aa73;
+}
+
+.statement-status.transfer {
+    background: rgba(100,150,220,.13);
+    color: #8eb8ed;
+}
+
+.statement-status.review {
+    background: rgba(220,180,80,.13);
+    color: #e7c36f;
+}
+
+.statement-status.suggested {
+    background: rgba(80,190,140,.12);
+    color: #82d8ad;
+}
+
+.statement-select-control {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    color: var(--muted, #929ba7);
+    font-size: 11px;
+}
+
+.statement-select-control input {
+    accent-color: var(--accent, #55b9ed);
+}
+
+.statement-preview-actions {
+    display: flex;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 22px;
+}
+
+.statement-confirm-button {
+    white-space: nowrap;
+}
+
+.statement-cancel-form {
+    margin-top: 22px;
+    text-align: center;
+}
+
+@media (max-width: 800px) {
+
+    .statement-summary-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .statement-preview-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+}
+
+@media (max-width: 520px) {
+
+    .statement-preview-panel {
+        padding: 13px;
+    }
+
+    .statement-preview-item {
+        padding: 13px;
+    }
+
+    .statement-preview-item-bottom {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .statement-preview-actions {
+        flex-direction: column;
+    }
+
+    .statement-preview-actions button {
+        width: 100%;
+    }
+
+    .statement-preview-amount {
+        min-width: 95px;
+    }
+
+}
+
+</style>
+
+{% endblock %}

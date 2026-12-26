@@ -26,6 +26,7 @@
 
                 <input
                     type="date"
+                    class="form-control"
                     id="start_date"
                     name="start_date"
                     value="{{ start_date.isoformat() }}"
@@ -38,6 +39,7 @@
 
                 <input
                     type="date"
+                    class="form-control"
                     id="end_date"
                     name="end_date"
                     value="{{ end_date.isoformat() }}"
@@ -103,13 +105,19 @@
         </div>
     </div>
 
+    {% if category_data %}
+        <div class="report-chart-wrap is-compact">
+            <canvas id="categoryChart"></canvas>
+        </div>
+    {% endif %}
+
     {% for item in category_data %}
 
         <div class="category-report-row">
 
             <div class="category-report-heading">
 
-                <strong>{{ item.category }}</strong>
+                <strong>{{ category_icon(item.category) }} {{ item.category }}</strong>
 
                 <span>
                     ₹{{ "{:,.2f}".format(item.amount) }}
@@ -132,6 +140,7 @@
     {% else %}
 
         <div class="empty-state">
+            <div class="empty-icon">▤</div>
             <p>No expense records found for this period.</p>
         </div>
 
@@ -152,6 +161,12 @@
             </p>
         </div>
     </div>
+
+    {% if monthly_data %}
+        <div class="report-chart-wrap">
+            <canvas id="trendsChart"></canvas>
+        </div>
+    {% endif %}
 
     <div class="chart-legend">
         <span><i class="legend-income"></i> Income</span>
@@ -208,6 +223,7 @@
     {% else %}
 
         <div class="empty-state">
+            <div class="empty-icon">⇄</div>
             <p>No transactions found for this period.</p>
         </div>
 
@@ -239,5 +255,27 @@
     </a>
 
 </div>
+
+{% endblock %}
+
+
+{% block scripts %}
+
+<script id="reports-chart-data" type="application/json">
+{
+  "categories": {
+    "labels": {{ category_data | map(attribute='category') | list | tojson }},
+    "amounts": [{% for item in category_data %}{{ item.amount }}{% if not loop.last %},{% endif %}{% endfor %}]
+  },
+  "monthly": {
+    "labels": {{ monthly_data | map(attribute='label') | list | tojson }},
+    "income": [{% for item in monthly_data %}{{ item.income }}{% if not loop.last %},{% endif %}{% endfor %}],
+    "expenses": [{% for item in monthly_data %}{{ item.expenses }}{% if not loop.last %},{% endif %}{% endfor %}]
+  }
+}
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<script src="{{ url_for('static', filename='js/reports-charts.js') }}"></script>
 
 {% endblock %}

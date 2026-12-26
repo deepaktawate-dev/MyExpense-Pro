@@ -1,4 +1,3 @@
-
 from datetime import date
 from decimal import Decimal
 
@@ -28,7 +27,11 @@ def index():
     if today.month == 12:
         next_month_start = date(today.year + 1, 1, 1)
     else:
-        next_month_start = date(today.year, today.month + 1, 1)
+        next_month_start = date(
+            today.year,
+            today.month + 1,
+            1
+        )
 
     # --------------------------------
     # 1. All-time Financial Summary
@@ -56,6 +59,23 @@ def index():
     total_expenses = to_decimal(total_expenses)
 
     balance = total_income - total_expenses
+
+    # --------------------------------
+    # 1A. Earliest Transaction Date
+    # Used for All-Time Details
+    # --------------------------------
+
+    earliest_transaction_date = db.session.scalar(
+        select(
+            func.min(Transaction.transaction_date)
+        ).where(
+            Transaction.user_id == current_user.id
+        )
+    )
+
+    all_time_start_date = (
+        earliest_transaction_date or today
+    )
 
     # --------------------------------
     # 2. Current Month Summary
@@ -178,16 +198,28 @@ def index():
         ).limit(5)
     ).all()
 
+    # --------------------------------
+    # 7. Render Dashboard
+    # --------------------------------
+
     return render_template(
         "dashboard/index.html",
+
         total_income=total_income,
         total_expenses=total_expenses,
         balance=balance,
+
         monthly_income=monthly_income,
         monthly_expenses=monthly_expenses,
         monthly_balance=monthly_balance,
+
         budget_data=budget_data,
         budget_alerts=budget_alerts,
         recent_transactions=recent_transactions,
-        current_month_label=today.strftime("%B %Y")
+
+        current_month_label=today.strftime("%B %Y"),
+
+        all_time_start_date=all_time_start_date.isoformat(),
+        month_start_date=month_start.isoformat(),
+        today_date=today.isoformat()
     )

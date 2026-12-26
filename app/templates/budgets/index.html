@@ -1,3 +1,4 @@
+
 {% extends "base.html" %}
 
 {% block content %}
@@ -53,7 +54,7 @@
     <div class="budget-card">
 
         <div class="budget-card-header">
-            <h3>{{ item.budget.category }}</h3>
+            <h3>{{ category_icon(item.budget.category) }} {{ item.budget.category }}</h3>
 
             {% if item.exceeded %}
                 <span class="status-badge danger">Exceeded</span>
@@ -114,12 +115,9 @@
     {% else %}
 
     <div class="empty-state">
+        <div class="empty-icon">◷</div>
         <h3>No budgets found</h3>
         <p>Create a budget for this month to start tracking your spending.</p>
-
-        <a href="{{ url_for('budgets.add') }}" class="btn btn-primary">
-            Create Budget
-        </a>
     </div>
 
     {% endfor %}

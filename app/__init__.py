@@ -99,6 +99,15 @@ def create_app(config_class=Config):
     # --------------------------------
 
     from .models import User
+    from .constants import category_icon
+
+    # --------------------------------
+    # Template helpers
+    # --------------------------------
+
+    @app.context_processor
+    def inject_template_helpers():
+        return dict(category_icon=category_icon)
 
     @login_manager.user_loader
     def load_user(user_id):

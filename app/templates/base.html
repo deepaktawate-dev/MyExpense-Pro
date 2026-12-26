@@ -1,6 +1,6 @@
-
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -15,99 +15,186 @@
 
 <body>
 
-<div class="app-shell">
+<div class="app-layout">
 
-    <header class="topbar">
+    <!-- ==================================
+         GLASS SIDEBAR
+    =================================== -->
 
-        <a class="brand" href="{{ url_for('home') }}">
-            <span class="brand-icon">M</span>
-            <span>MyExpense<span class="brand-light"> Pro</span></span>
+    <aside class="app-sidebar">
+
+        <!-- Brand -->
+
+        <a class="sidebar-brand" href="{{ url_for('home') }}">
+
+            <span class="sidebar-brand-name">
+                MyExpense<span class="sidebar-brand-pro"> Pro</span>
+            </span>
+
         </a>
 
-        <nav class="navigation">
+
+        <div class="sidebar-divider"></div>
+
+
+        <!-- Navigation -->
+
+        <nav class="sidebar-navigation">
 
             {% if current_user.is_authenticated %}
 
-                <a href="{{ url_for('dashboard.index') }}">
-                    Dashboard
-                </a>
+                <span class="sidebar-section-label">
+                    WORKSPACE
+                </span>
 
-                <a href="{{ url_for('transactions.index') }}">
-                    Transactions
-                </a>
-
-                <a href="{{ url_for('budgets.index') }}">
-                    Budgets
-                </a>
-
-                <a href="{{ url_for('reports.index') }}">
-                    Reports
-                </a>
-
-                <form
-                    method="POST"
-                    action="{{ url_for('auth.logout') }}"
-                    class="logout-form"
+                <a
+                    href="{{ url_for('dashboard.index') }}"
+                    class="sidebar-link {% if request.endpoint == 'dashboard.index' %}is-active{% endif %}"
                 >
-                    <input
-                        type="hidden"
-                        name="csrf_token"
-                        value="{{ csrf_token() }}"
-                    >
+                    <span class="sidebar-link-icon">⌂</span>
+                    <span>Dashboard</span>
+                </a>
 
-                    <button type="submit" class="nav-button">
-                        Sign Out
-                    </button>
-                </form>
+
+                <a
+                    href="{{ url_for('transactions.index') }}"
+                    class="sidebar-link {% if request.endpoint and request.endpoint.startswith('transactions.') %}is-active{% endif %}"
+                >
+                    <span class="sidebar-link-icon">⇄</span>
+                    <span>Transactions</span>
+                </a>
+
+
+                <a
+                    href="{{ url_for('budgets.index') }}"
+                    class="sidebar-link {% if request.endpoint and request.endpoint.startswith('budgets.') %}is-active{% endif %}"
+                >
+                    <span class="sidebar-link-icon">◷</span>
+                    <span>Budgets</span>
+                </a>
+
+
+                <a
+                    href="{{ url_for('reports.index') }}"
+                    class="sidebar-link {% if request.endpoint and request.endpoint.startswith('reports.') %}is-active{% endif %}"
+                >
+                    <span class="sidebar-link-icon">▤</span>
+                    <span>Reports</span>
+                </a>
+
 
             {% else %}
 
-                <a href="{{ url_for('auth.login') }}">
-                    Login
+                <span class="sidebar-section-label">
+                    GET STARTED
+                </span>
+
+                <a
+                    href="{{ url_for('auth.login') }}"
+                    class="sidebar-link {% if request.endpoint == 'auth.login' %}is-active{% endif %}"
+                >
+                    <span class="sidebar-link-icon">↪</span>
+                    <span>Login</span>
                 </a>
+
 
                 <a
                     href="{{ url_for('auth.register') }}"
-                    class="nav-register"
+                    class="sidebar-link {% if request.endpoint == 'auth.register' %}is-active{% endif %}"
                 >
-                    Get Started
+                    <span class="sidebar-link-icon">＋</span>
+                    <span>Create Account</span>
                 </a>
 
             {% endif %}
 
         </nav>
 
-    </header>
 
-    <main class="main-content">
+        <!-- Sidebar Bottom -->
 
-        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if current_user.is_authenticated %}
 
-            {% if messages %}
+            <div class="sidebar-bottom">
 
-                <div class="flash-container">
+                <div class="sidebar-divider"></div>
 
-                    {% for category, message in messages %}
+                <form
+                    method="POST"
+                    action="{{ url_for('auth.logout') }}"
+                    class="sidebar-logout-form"
+                >
 
-                        <div class="flash-message {{ category }}">
-                            {{ message }}
-                        </div>
+                    <input
+                        type="hidden"
+                        name="csrf_token"
+                        value="{{ csrf_token() }}"
+                    >
 
-                    {% endfor %}
+                    <button type="submit" class="sidebar-link sidebar-logout">
 
-                </div>
+                        <span class="sidebar-link-icon">↗</span>
 
-            {% endif %}
+                        <span>Sign Out</span>
 
-        {% endwith %}
+                    </button>
 
-        {% block content %}{% endblock %}
+                </form>
 
-    </main>
+            </div>
 
-    <footer class="footer">
-        <p>MyExpense Pro &copy; 2026. Manage money smarter.</p>
-    </footer>
+        {% endif %}
+
+    </aside>
+
+
+    <!-- ==================================
+         MAIN APPLICATION
+    =================================== -->
+
+    <div class="app-main">
+
+        <main class="main-content">
+
+
+            <!-- Flash Messages -->
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+
+                {% if messages %}
+
+                    <div class="flash-container">
+
+                        {% for category, message in messages %}
+
+                            <div class="flash-message {{ category }}">
+                                {{ message }}
+                            </div>
+
+                        {% endfor %}
+
+                    </div>
+
+                {% endif %}
+
+            {% endwith %}
+
+
+            <!-- Page Content -->
+
+            {% block content %}{% endblock %}
+
+
+        </main>
+
+
+        <!-- Footer -->
+
+        <footer class="footer">
+            <p>MyExpense Pro &copy; 2026. Manage money smarter.</p>
+        </footer>
+
+    </div>
 
 </div>
 

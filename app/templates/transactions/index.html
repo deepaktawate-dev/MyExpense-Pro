@@ -1,321 +1,419 @@
-
 {% extends "base.html" %}
 
 {% block title %}Transactions | MyExpense Pro{% endblock %}
 
 {% block content %}
 
-<div class="page-header">
-    <div>
-        <p class="eyebrow">FINANCIAL ACTIVITY</p>
-        <h1>Transactions</h1>
-        <p class="muted">
-            Search, filter and manage your transactions.
-        </p>
-    </div>
+<div class="tx-page">
 
-    <a href="{{ url_for('transactions.add') }}"
-       class="btn btn-primary">
-        + Add Transaction
-    </a>
-</div>
+    <!-- Page Header -->
+
+    <header class="tx-header">
+
+        <div>
+            <span class="tx-eyebrow">FINANCIAL ACTIVITY</span>
+
+            <h1>Transactions</h1>
+
+            <p>Track, review and manage your money movement.</p>
+        </div>
+
+        <a href="{{ url_for('transactions.add') }}" class="tx-add-button">
+            <span class="tx-add-icon">＋</span>
+            <span>Add Transaction</span>
+        </a>
+
+    </header>
 
 
-<!-- Search and Filters -->
+    <!-- Filters -->
 
-<div class="transaction-filter-card">
+    <section class="tx-filter-panel">
 
-    <form method="GET" action="{{ url_for('transactions.index') }}">
-
-        <div class="transaction-filter-grid">
-
-            <div class="form-group">
-                <label for="q">Search</label>
-
-                <input
-                    type="search"
-                    id="q"
-                    name="q"
-                    placeholder="Search description or category..."
-                    value="{{ search_query }}"
-                >
+        <div class="tx-panel-heading">
+            <div>
+                <span class="tx-panel-label">REFINE YOUR VIEW</span>
+                <h2>Search & Filters</h2>
             </div>
 
-            <div class="form-group">
-                <label for="type">Transaction Type</label>
+            <span class="tx-filter-indicator">FILTERS</span>
+        </div>
 
-                <select id="type" name="type">
-                    <option value="">All Types</option>
 
-                    <option value="income"
-                        {% if type_filter == "income" %}selected{% endif %}>
-                        Income
-                    </option>
+        <form method="GET" action="{{ url_for('transactions.index') }}">
 
-                    <option value="expense"
-                        {% if type_filter == "expense" %}selected{% endif %}>
-                        Expense
-                    </option>
-                </select>
-            </div>
+            <div class="tx-filter-grid">
 
-            <div class="form-group">
-                <label for="category">Category</label>
+                <div class="tx-field tx-search-field">
 
-                <select id="category" name="category">
+                    <label for="q">Search transactions</label>
 
-                    <option value="">All Categories</option>
+                    <input
+                        type="search"
+                        id="q"
+                        name="q"
+                        placeholder="Search description or category..."
+                        value="{{ search_query }}"
+                    >
 
-                    {% for category in categories %}
+                </div>
 
-                        <option
-                            value="{{ category }}"
-                            {% if category_filter == category %}selected{% endif %}
-                        >
-                            {{ category }}
+
+                <div class="tx-field">
+
+                    <label for="type">Transaction type</label>
+
+                    <select id="type" name="type">
+
+                        <option value="">All Types</option>
+
+                        <option value="income"
+                            {% if type_filter == "income" %}selected{% endif %}>
+                            Income
                         </option>
 
-                    {% endfor %}
+                        <option value="expense"
+                            {% if type_filter == "expense" %}selected{% endif %}>
+                            Expense
+                        </option>
 
-                </select>
+                    </select>
+
+                </div>
+
+
+                <div class="tx-field">
+
+                    <label for="category">Category</label>
+
+                    <select id="category" name="category">
+
+                        <option value="">All Categories</option>
+
+                        {% for category in categories %}
+
+                            <option
+                                value="{{ category }}"
+                                {% if category_filter == category %}selected{% endif %}
+                            >
+                                {{ category }}
+                            </option>
+
+                        {% endfor %}
+
+                    </select>
+
+                </div>
+
+
+                <div class="tx-field">
+
+                    <label for="start_date">From date</label>
+
+                    <input
+                        type="date"
+                        id="start_date"
+                        name="start_date"
+                        value="{{ start_date.isoformat() if start_date else '' }}"
+                    >
+
+                </div>
+
+
+                <div class="tx-field">
+
+                    <label for="end_date">To date</label>
+
+                    <input
+                        type="date"
+                        id="end_date"
+                        name="end_date"
+                        value="{{ end_date.isoformat() if end_date else '' }}"
+                    >
+
+                </div>
+
             </div>
 
-            <div class="form-group">
-                <label for="start_date">From Date</label>
 
-                <input
-                    type="date"
-                    id="start_date"
-                    name="start_date"
-                    value="{{ start_date.isoformat() if start_date else '' }}"
-                >
+            <div class="tx-filter-actions">
+
+                <button type="submit" class="tx-apply-button">
+                    Apply Filters
+                    <span>→</span>
+                </button>
+
+                <a href="{{ url_for('transactions.index') }}"
+                   class="tx-reset-button">
+                    Reset filters
+                </a>
+
             </div>
 
-            <div class="form-group">
-                <label for="end_date">To Date</label>
+        </form>
 
-                <input
-                    type="date"
-                    id="end_date"
-                    name="end_date"
-                    value="{{ end_date.isoformat() if end_date else '' }}"
-                >
+    </section>
+
+
+    <!-- Transaction Results -->
+
+    <section class="tx-results-section">
+
+        <div class="tx-results-heading">
+
+            <div>
+                <span class="tx-panel-label">YOUR ACTIVITY</span>
+                <h2>Transaction History</h2>
+            </div>
+
+            <div class="tx-record-count">
+                <strong>{{ pagination.total }}</strong>
+                <span>records found</span>
             </div>
 
         </div>
 
-        <div class="transaction-filter-actions">
 
-            <button type="submit" class="btn btn-primary">
-                Apply Filters
-            </button>
+        <div class="tx-table-panel">
 
-            <a href="{{ url_for('transactions.index') }}"
-               class="btn btn-secondary">
-                Reset
-            </a>
+            <div class="tx-table-wrapper">
+
+                <table class="tx-table">
+
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Category</th>
+                            <th>Description</th>
+                            <th>Type</th>
+                            <th>Amount</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+
+
+                    <tbody>
+
+                        {% for transaction in transactions %}
+
+                            <tr>
+
+                                <td class="tx-date-cell">
+                                    {{ transaction.transaction_date.strftime("%d %b %Y") }}
+                                </td>
+
+
+                                <td>
+                                    <span class="tx-category">
+                                        {{ transaction.category }}
+                                    </span>
+                                </td>
+
+
+                                <td class="tx-description">
+                                    {{ transaction.description or "—" }}
+                                </td>
+
+
+                                <td>
+
+                                    <span class="tx-type-badge {{ transaction.transaction_type }}">
+                                        <span class="tx-type-dot"></span>
+                                        {{ transaction.transaction_type|title }}
+                                    </span>
+
+                                </td>
+
+
+                                <td>
+                                    <strong class="tx-amount {% if transaction.transaction_type == 'income' %}income{% else %}expense{% endif %}">
+
+                                        {% if transaction.transaction_type == "income" %}
+                                            +
+                                        {% else %}
+                                            −
+                                        {% endif %}
+
+                                        ₹{{ "{:,.2f}".format(transaction.amount) }}
+
+                                    </strong>
+                                </td>
+
+
+                                <td>
+
+                                    <div class="tx-row-actions">
+
+                                        <a
+                                            href="{{ url_for('transactions.edit', transaction_id=transaction.id) }}"
+                                            class="tx-edit-action"
+                                        >
+                                            Edit
+                                        </a>
+
+
+                                        <form
+                                            method="POST"
+                                            action="{{ url_for('transactions.delete', transaction_id=transaction.id) }}"
+                                            onsubmit="return confirm('Delete this transaction?');"
+                                        >
+
+                                            <input
+                                                type="hidden"
+                                                name="csrf_token"
+                                                value="{{ csrf_token() }}"
+                                            >
+
+                                            <button type="submit" class="tx-delete-action">
+                                                Delete
+                                            </button>
+
+                                        </form>
+
+                                    </div>
+
+                                </td>
+
+                            </tr>
+
+                        {% else %}
+
+                            <tr>
+                                <td colspan="6">
+
+                                    <div class="tx-empty-state">
+
+                                        <span class="tx-empty-icon">⌕</span>
+
+                                        <h3>No transactions found</h3>
+
+                                        <p>
+                                            Try changing your filters or add a new transaction.
+                                        </p>
+
+                                        <a href="{{ url_for('transactions.add') }}"
+                                           class="tx-empty-link">
+                                            Add Transaction →
+                                        </a>
+
+                                    </div>
+
+                                </td>
+                            </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
 
         </div>
 
-    </form>
 
-</div>
+        <!-- Pagination -->
 
+        {% if pagination.pages > 1 %}
 
-<!-- Results -->
+            <nav class="tx-pagination" aria-label="Transaction pages">
 
-<div class="transaction-results-heading">
+                {% if pagination.has_prev %}
 
-    <h2>Transaction History</h2>
-
-    <span class="muted">
-        {{ pagination.total }} records found
-    </span>
-
-</div>
-
-
-<div class="transaction-table-wrapper">
-
-    <table class="transaction-table">
-
-        <thead>
-            <tr>
-                <th>Date</th>
-                <th>Category</th>
-                <th>Description</th>
-                <th>Type</th>
-                <th>Amount</th>
-                <th>Actions</th>
-            </tr>
-        </thead>
-
-        <tbody>
-
-            {% for transaction in transactions %}
-
-                <tr>
-
-                    <td>
-                        {{ transaction.transaction_date.strftime("%d %b %Y") }}
-                    </td>
-
-                    <td>
-                        <strong>{{ transaction.category }}</strong>
-                    </td>
-
-                    <td>
-                        {{ transaction.description or "—" }}
-                    </td>
-
-                    <td>
-                        <span class="transaction-type-badge {{ transaction.transaction_type }}">
-                            {{ transaction.transaction_type|title }}
-                        </span>
-                    </td>
-
-                    <td class="{% if transaction.transaction_type == 'income' %}income-text{% else %}expense-text{% endif %}">
-                        ₹{{ "{:,.2f}".format(transaction.amount) }}
-                    </td>
-
-                    <td>
-
-                        <div class="transaction-action-group">
-
-                            <a
-                                href="{{ url_for('transactions.edit', transaction_id=transaction.id) }}"
-                                class="action-link"
-                            >
-                                Edit
-                            </a>
-
-                            <form
-                                method="POST"
-                                action="{{ url_for('transactions.delete', transaction_id=transaction.id) }}"
-                                onsubmit="return confirm('Delete this transaction?');"
-                            >
-
-                                <input
-                                    type="hidden"
-                                    name="csrf_token"
-                                    value="{{ csrf_token() }}"
-                                >
-
-                                <button type="submit"
-                                        class="action-link danger-text">
-                                    Delete
-                                </button>
-
-                            </form>
-
-                        </div>
-
-                    </td>
-
-                </tr>
-
-            {% else %}
-
-                <tr>
-                    <td colspan="6" class="empty-table">
-                        No transactions found for these filters.
-                    </td>
-                </tr>
-
-            {% endfor %}
-
-        </tbody>
-
-    </table>
-
-</div>
-
-
-<!-- Pagination -->
-
-{% if pagination.pages > 1 %}
-
-    <div class="transaction-pagination">
-
-        {% if pagination.has_prev %}
-
-            <a href="{{ url_for(
-                'transactions.index',
-                page=pagination.prev_num,
-                q=search_query,
-                type=type_filter,
-                category=category_filter,
-                start_date=start_date.isoformat() if start_date else '',
-                end_date=end_date.isoformat() if end_date else ''
-            ) }}">
-                ← Previous
-            </a>
-
-        {% endif %}
-
-
-        <div class="pagination-pages">
-
-            {% for page_num in pagination.iter_pages(
-                left_edge=1,
-                right_edge=1,
-                left_current=2,
-                right_current=2
-            ) %}
-
-                {% if page_num %}
-
-                    {% if page_num == pagination.page %}
-
-                        <span class="current-page">
-                            {{ page_num }}
-                        </span>
-
-                    {% else %}
-
-                        <a href="{{ url_for(
-                            'transactions.index',
-                            page=page_num,
-                            q=search_query,
-                            type=type_filter,
-                            category=category_filter,
-                            start_date=start_date.isoformat() if start_date else '',
-                            end_date=end_date.isoformat() if end_date else ''
-                        ) }}">
-                            {{ page_num }}
-                        </a>
-
-                    {% endif %}
+                    <a class="tx-page-link"
+                       href="{{ url_for(
+                           'transactions.index',
+                           page=pagination.prev_num,
+                           q=search_query,
+                           type=type_filter,
+                           category=category_filter,
+                           start_date=start_date.isoformat() if start_date else '',
+                           end_date=end_date.isoformat() if end_date else ''
+                       ) }}">
+                        ← Previous
+                    </a>
 
                 {% else %}
 
-                    <span>...</span>
+                    <span class="tx-page-disabled">← Previous</span>
 
                 {% endif %}
 
-            {% endfor %}
 
-        </div>
+                <div class="tx-page-numbers">
+
+                    {% for page_num in pagination.iter_pages(
+                        left_edge=1,
+                        right_edge=1,
+                        left_current=2,
+                        right_current=2
+                    ) %}
+
+                        {% if page_num %}
+
+                            {% if page_num == pagination.page %}
+
+                                <span class="tx-page-current">
+                                    {{ page_num }}
+                                </span>
+
+                            {% else %}
+
+                                <a
+                                    class="tx-page-number"
+                                    href="{{ url_for(
+                                        'transactions.index',
+                                        page=page_num,
+                                        q=search_query,
+                                        type=type_filter,
+                                        category=category_filter,
+                                        start_date=start_date.isoformat() if start_date else '',
+                                        end_date=end_date.isoformat() if end_date else ''
+                                    ) }}"
+                                >
+                                    {{ page_num }}
+                                </a>
+
+                            {% endif %}
+
+                        {% else %}
+
+                            <span class="tx-page-ellipsis">…</span>
+
+                        {% endif %}
+
+                    {% endfor %}
+
+                </div>
 
 
-        {% if pagination.has_next %}
+                {% if pagination.has_next %}
 
-            <a href="{{ url_for(
-                'transactions.index',
-                page=pagination.next_num,
-                q=search_query,
-                type=type_filter,
-                category=category_filter,
-                start_date=start_date.isoformat() if start_date else '',
-                end_date=end_date.isoformat() if end_date else ''
-            ) }}">
-                Next →
-            </a>
+                    <a class="tx-page-link"
+                       href="{{ url_for(
+                           'transactions.index',
+                           page=pagination.next_num,
+                           q=search_query,
+                           type=type_filter,
+                           category=category_filter,
+                           start_date=start_date.isoformat() if start_date else '',
+                           end_date=end_date.isoformat() if end_date else ''
+                       ) }}">
+                        Next →
+                    </a>
+
+                {% else %}
+
+                    <span class="tx-page-disabled">Next →</span>
+
+                {% endif %}
+
+            </nav>
 
         {% endif %}
 
-    </div>
+    </section>
 
-{% endif %}
+</div>
 
 {% endblock %}

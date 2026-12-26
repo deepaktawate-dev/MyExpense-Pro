@@ -1,13 +1,13 @@
-
 {% extends "base.html" %}
 
 {% block title %}Dashboard | MyExpense Pro{% endblock %}
 
 {% block content %}
 
-<!-- Header -->
+<!-- Dashboard Header -->
 
 <div class="page-header dashboard-header">
+
     <div>
         <p class="eyebrow">PERSONAL FINANCE OVERVIEW</p>
 
@@ -19,9 +19,13 @@
     </div>
 
     <a href="{{ url_for('transactions.add') }}"
-       class="btn btn-primary">
-        + Add Transaction
+       class="tx-add-button">
+
+        <span class="tx-add-icon">＋</span>
+        <span>Add Transaction</span>
+
     </a>
+
 </div>
 
 

@@ -4925,3 +4925,23 @@ button[data-glow-active="true"],
     }
 
 }
+
+/* ==========================================
+   AUTH BUTTON TEXT VISIBILITY FIX
+========================================== */
+
+.auth-card .btn-primary,
+.auth-card button[type="submit"],
+.auth-card input[type="submit"] {
+    color: #f2fbff !important;
+    -webkit-text-fill-color: #f2fbff !important;
+    text-shadow: 0 1px 8px rgba(0, 0, 0, 0.20);
+}
+
+.auth-card .btn-primary:hover,
+.auth-card .btn-primary:focus-visible,
+.auth-card button[type="submit"]:hover,
+.auth-card button[type="submit"]:focus-visible {
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+}
